@@ -1,46 +1,64 @@
 "use client";
-import { useState } from "react";
+import { type ChangeEventHandler, useState } from 'react'
 
-const Home = () => {
-  const [todo, setTodo] = useState("");
-  const [todos, setTodos] = useState([
-    { id: 1, content: "Todo1" },
-    { id: 2, content: "Todo2" },
-  ]);
+interface TodoFormProps {
+  addTodo: (todo: string) => void
+}
 
-  const addTodo = () => {
-    setTodos([{ id: todos.length + 1, content: todo }, ...todos]);
-    setTodo("");
-  };
+const TodoForm = ({ addTodo }: TodoFormProps) => {
+  const [todo, setTodo] = useState('')
+  const handleTodoFormChanged: ChangeEventHandler<HTMLInputElement> = (event) => {
+    setTodo(event.target.value)
+  }
+  const handleAddTodo = () => {
+    addTodo(todo)
+    setTodo('')
+  }
 
   return (
     <>
-      <div className="flex flex-col mt-10 items-center justify-center p-5">
-        <h1 className="text-3xl font-bold mb-2">Todo App</h1>
-        <div className="flex flex-col w-[500] items-center justify-center border-2 border-gray-400 rounded-2xl shadow-2xl">
-          <div>{todo}</div>
-
-          <div className="flex gap-4 p-4">
-            <label htmlFor="">Task: </label>
-            <input
-              type="text"
-              onChange={(event) => setTodo(event.target.value)}
-              className="border-2 p-2"
-            />
-            <button onClick={addTodo} className="bg-amber-200 p-3">
-              Add Todo
-            </button>
-          </div>
-        </div>
-        <div className="flex flex-col mt-5 w-[500] p-10 justify-center border-2 border-gray-400 rounded-2xl shadow-2xl">
-          <ul className="list-disc">
-            {todos.map((todo) => (
-              <li key={todo.id}>{todo.content}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <input type="text" onChange={handleTodoFormChanged} value={todo} />
+      <button onClick={handleAddTodo}>Add Todo</button>
     </>
-  );
-};
-export default Home;
+  )
+}
+
+interface Todo {
+  id: number;
+  content: string;
+}
+
+interface TodoListProps {
+  todos: Todo[]
+}
+
+const TodoList = ({ todos }: TodoListProps) => {
+  return (
+    <ul>
+      {
+        todos.map(todo => <li key={todo.id}>{todo.content}</li>)
+      }
+    </ul>
+  )
+}
+
+const IndexPage = () => {
+  const [todos, setTodos] = useState<Todo[]>([
+    { id: 1, content: 'Todo#1' },
+    { id: 2, content: 'Todo#2' },
+    { id: 3, content: 'Todo#3' },
+  ])
+
+  const addTodo = (todo: string) => {
+    setTodos([{ id: todos.length + 1, content: todo }, ...todos])
+  }
+
+  return (
+    <>
+      <TodoForm addTodo={addTodo}></TodoForm>
+      <TodoList todos={todos}></TodoList>
+    </>
+  )
+}
+
+export default IndexPage
