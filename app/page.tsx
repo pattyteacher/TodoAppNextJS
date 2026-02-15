@@ -1,18 +1,37 @@
-"use client";
-import { useEffect, useState } from "react";
+"use client"
+import { useEffect, useState } from 'react';
 
-const User = () => {
-  const [users, setUsers] = useState([]);
-  const url = "https://jsonplaceholder.typicode.com/users";
+interface DataItem {
+  id: number;
+}
+
+// React Hooks
+// function useFetch<T extends DataItem>(url: string) {
+const useFetch = <T extends DataItem>(url: string) => {
+  const [data, setData] = useState<T[]>([]);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchData = async () => {
       const res = await fetch(url);
-      const data = await res.json();
-      setUsers(data);
+      const data = await (res.json() as Promise<T[]>);
+
+      setData(data);
     };
-    fetchUser();
-  }, []);
+
+    fetchData();
+  }, [url]);
+
+  return data;
+};
+
+interface User {
+  id: number;
+  name: string;
+}
+
+const User = () => {
+  const url = 'https://jsonplaceholder.typicode.com/users';
+  const users = useFetch<User>(url);
 
   return (
     <ul>
@@ -23,18 +42,14 @@ const User = () => {
   );
 };
 
-const Todo = () => {
-  const [todos, setTodos] = useState([]);
-  const url = "https://jsonplaceholder.typicode.com/todos";
+interface Todo {
+  id: number;
+  title: string;
+}
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      const res = await fetch(url);
-      const data = await res.json();
-      setTodos(data);
-    };
-    fetchUser();
-  }, []);
+const Todo = () => {
+  const url = 'https://jsonplaceholder.typicode.com/todos';
+  const todos = useFetch<Todo>(url);
 
   return (
     <ul>
@@ -47,14 +62,12 @@ const Todo = () => {
 
 const IndexPage = () => {
   return (
-    <div>
+    <>
       <User></User>
+      <br />
       <Todo></Todo>
-    </div>
+    </>
   );
 };
-export default IndexPage;
 
-//mounted
-//updated
-//unmounting
+export default IndexPage;
