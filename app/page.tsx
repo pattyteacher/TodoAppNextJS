@@ -1,27 +1,55 @@
 "use client";
 import { useEffect, useState } from "react";
 
-interface FooProps {
-  x: number;
-}
+const User = () => {
+  const [users, setUsers] = useState([]);
+  const url = "https://jsonplaceholder.typicode.com/users";
 
-const Foo = ({x} : FooProps) => {
   useEffect(() => {
-    console.log(x)
-    return () => console.log("Bye");//unmounting
-  }, [x]);
-  return <div>Foo</div>
+    const fetchUser = async () => {
+      const res = await fetch(url);
+      const data = await res.json();
+      setUsers(data);
+    };
+    fetchUser();
+  }, []);
+
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>{user.name}</li>
+      ))}
+    </ul>
+  );
+};
+
+const Todo = () => {
+  const [todos, setTodos] = useState([]);
+  const url = "https://jsonplaceholder.typicode.com/todos";
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const res = await fetch(url);
+      const data = await res.json();
+      setTodos(data);
+    };
+    fetchUser();
+  }, []);
+
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <li key={todo.id}>{todo.title}</li>
+      ))}
+    </ul>
+  );
 };
 
 const IndexPage = () => {
-  const [x, setX] = useState(1);
-  const [isShow, setIsShow] = useState(false);
-
   return (
     <div>
-      <button onClick={()=>{setIsShow(!isShow)}}>Toggle</button>
-      <button onClick={()=>{setX(+new Date())}}>Change X</button>
-      {isShow && <Foo x={x}></Foo>}
+      <User></User>
+      <Todo></Todo>
     </div>
   );
 };
